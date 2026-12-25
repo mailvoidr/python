@@ -62,10 +62,9 @@ class Mailvoidr(BaseClient):
         body: Any = None,
         query: Optional[Mapping[str, Any]] = None,
         idempotency_key: Optional[str] = None,
-        raw: bool = False,
     ) -> Any:
         url, headers, params, content, attempts = self._build(
-            method, path, body=body, query=query, idempotency_key=idempotency_key, raw=raw
+            method, path, body=body, query=query, idempotency_key=idempotency_key
         )
         attempt = 0
         while True:
@@ -82,7 +81,7 @@ class Mailvoidr(BaseClient):
                 time.sleep(self._delay(attempt, response))
                 continue
 
-            return self._parse(response, raw)
+            return self._parse(response)
 
     def close(self) -> None:
         if self._owns_http:
@@ -132,10 +131,9 @@ class AsyncMailvoidr(BaseClient):
         body: Any = None,
         query: Optional[Mapping[str, Any]] = None,
         idempotency_key: Optional[str] = None,
-        raw: bool = False,
     ) -> Any:
         url, headers, params, content, attempts = self._build(
-            method, path, body=body, query=query, idempotency_key=idempotency_key, raw=raw
+            method, path, body=body, query=query, idempotency_key=idempotency_key
         )
         attempt = 0
         while True:
@@ -154,7 +152,7 @@ class AsyncMailvoidr(BaseClient):
                 await asyncio.sleep(self._delay(attempt, response))
                 continue
 
-            return self._parse(response, raw)
+            return self._parse(response)
 
     async def close(self) -> None:
         if self._owns_http:
@@ -233,7 +231,7 @@ class SandboxMessages:
 
     def raw(self, id: str) -> str:
         """The full raw MIME source of a captured message."""
-        return cast(str, self._client.request("GET", f"/sandbox/messages/{_p(id)}/raw", raw=True))
+        return cast(str, self._client.request("GET", f"/sandbox/messages/{_p(id)}/raw")["raw"])
 
     def mark_all_read(self) -> Any:
         return self._client.request("POST", "/sandbox/messages/mark-all-read")
@@ -325,7 +323,8 @@ class AsyncSandboxMessages:
 
     async def raw(self, id: str) -> str:
         """The full raw MIME source of a captured message."""
-        return cast(str, await self._client.request("GET", f"/sandbox/messages/{_p(id)}/raw", raw=True))
+        res = await self._client.request("GET", f"/sandbox/messages/{_p(id)}/raw")
+        return cast(str, res["raw"])
 
     async def mark_all_read(self) -> Any:
         return await self._client.request("POST", "/sandbox/messages/mark-all-read")

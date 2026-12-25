@@ -43,11 +43,10 @@ class BaseClient:
         body: Any = None,
         query: Optional[Mapping[str, Any]] = None,
         idempotency_key: Optional[str] = None,
-        raw: bool = False,
     ) -> Tuple[str, Dict[str, str], Dict[str, str], Optional[bytes], int]:
         headers = {
             "Authorization": f"Bearer {self.api_key}",
-            "Accept": "message/rfc822, text/plain, */*" if raw else "application/json",
+            "Accept": "application/json",
             "User-Agent": f"mailvoidr-python/{VERSION}",
         }
         content: Optional[bytes] = None
@@ -88,11 +87,8 @@ class BaseClient:
         return MailvoidrError(f"Could not reach Mailvoidr: {exc}")
 
     @staticmethod
-    def _parse(response: httpx.Response, raw: bool) -> Any:
+    def _parse(response: httpx.Response) -> Any:
         text = response.text
-
-        if response.is_success and raw:
-            return text
 
         body: Any = None
         if text:

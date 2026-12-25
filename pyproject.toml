@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mailvoidr"
-version = "0.1.0"
+version = "0.1.1"
 description = "Official Mailvoidr SDK for Python. Send email, test in the sandbox, and manage audiences and campaigns."
 readme = "README.md"
 license = "MIT"

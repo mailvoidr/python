@@ -109,12 +109,19 @@ def test_unwraps_audiences_subscribers_and_campaigns() -> None:
 def test_sandbox_list_filters_and_raw_source() -> None:
     rec = Recorder([
         httpx.Response(200, json={"data": [{"id": "m1"}], "meta": {"per_page": 20, "next_cursor": None, "prev_cursor": None}}),
-        httpx.Response(200, text="From: a@b.com\r\n\r\nhello"),
+        httpx.Response(200, json={"raw": "From: a@b.com\r\n\r\nhello"}),
     ])
     mv = client(rec, base_url="http://localhost:8000/api/v1/")
     assert mv.sandbox.messages.list(unread=True, search="welcome")["data"][0]["id"] == "m1"
     assert str(rec.calls[0].url) == "http://localhost:8000/api/v1/sandbox/messages?search=welcome&unread=true"
-    assert "hello" in mv.sandbox.messages.raw("m1")
+    assert mv.sandbox.messages.raw("m1") == "From: a@b.com\r\n\r\nhello"
+
+
+async def test_async_raw_source() -> None:
+    rec = Recorder([httpx.Response(200, json={"raw": "From: a@b.com\r\n\r\nhello"})])
+    async with httpx.AsyncClient(transport=httpx.MockTransport(rec)) as http:
+        mv = AsyncMailvoidr("mailvoidr_test_x", http_client=http)
+        assert await mv.sandbox.messages.raw("m1") == "From: a@b.com\r\n\r\nhello"
 
 
 def test_reports_redirect_instead_of_failing_silently() -> None:
